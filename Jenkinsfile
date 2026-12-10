@@ -1,29 +1,46 @@
-@Library('Shared')_
-pipeline{
-    agent { label 'dev-server'}
-    
-    stages{
-        stage("Code clone"){
-            steps{
-                sh "whoami"
-            clone("https://github.com/LondheShubham153/django-notes-app.git","main")
+@Library("shared") _
+
+pipeline {
+    agent any
+
+    environment {
+        PATH = "/usr/local/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:${env.PATH}"
+    }
+
+    stages {
+        stage("Hello") {
+            steps {
+                hello()
             }
         }
-        stage("Code Build"){
-            steps{
-            dockerbuild("notes-app","latest")
+
+        stage("Code") {
+            steps {
+                clone("https://github.com/LondheShubham153/django-notes-app.git", "main")
             }
         }
-        stage("Push to DockerHub"){
-            steps{
-                dockerpush("dockerHubCreds","notes-app","latest")
+
+        stage("Build") {
+            steps {
+                script {
+                    build.call("notes-app", "latest", "raashid324")
+                }
             }
         }
-        stage("Deploy"){
-            steps{
+
+        stage("Push to dockerhub") {
+            steps {
+                script {
+                    push.call("notes-app", "latest", "raashid324")
+                }
+            }
+        }
+
+        stage("Deploy") {
+            steps {
+                echo "Deploying full stack via Docker Compose..."
                 deploy()
             }
         }
-        
     }
 }
