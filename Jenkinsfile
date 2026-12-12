@@ -39,7 +39,7 @@ pipeline {
         stage("Deploy") {
             steps {
                 echo "Deploying full stack via Docker Compose..."
-                sh "docker compose down && docker compose up"
+                sh "docker compose up"
             }
         }
     }
